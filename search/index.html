@@ -1154,7 +1154,7 @@
 	<!-- TweetFeed shared utilities -->
 	<script defer src="../js/config.js"></script>
 	<script defer src="../js/utils.js?v=13"></script>
-	<script defer src="../js/demo/datatables-full.js?v=4"></script>
+	<script defer src="../js/demo/datatables-full.js?v=5"></script>
 	<!-- Page level custom scripts -->
 	<script>
 	// jQuery is deferred, so datatables-full.js builds the table in a jQuery ready callback
@@ -2413,7 +2413,7 @@
 		// icon (data-copy) + 365-day lookup deep-link + escaped value text.
 		function valueCell(value) {
 			var v = String(value || '');
-			return '<span style="display: block; width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;"><i class="tf-copy far fa-copy" data-copy="' + esc(v) + '" role="button" tabindex="0" aria-label="Copy IOC value" title="Copy"></i> ' + esc(v) + '</span>';
+			return '<span style="display: block; width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;"><i class="tf-copy far fa-copy" data-copy="' + esc(v) + '" role="button" tabindex="0" aria-label="Copy IOC value" title="Copy"></i> ' + wbrIoc(esc(v)) + '</span>';
 		}
 
 		function tweetCell(tweetUrl) {

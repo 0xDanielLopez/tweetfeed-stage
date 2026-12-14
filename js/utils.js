@@ -657,6 +657,16 @@
   // Legacy globals (for gradual migration from inline scripts)
   window.csvJSON = parseCSV;
   window.escapeHtml = escapeHtml;
+
+  // Break opportunities for long IOC values (14-12): a <wbr> after . / - ? = _ :
+  // so a phone wraps "events.teams.|microsoft.com" at the dot instead of
+  // mid-word. Takes text that is ALREADY escaped; none of those characters
+  // occurs inside an entity (&amp; &#39; ...), and <wbr> adds no text, so
+  // copy, filter and CSV export read exactly the same value as before.
+  // Wrapped in span.tf-v: the phone row lays the cell out as a flex box, where
+  // every <wbr> would otherwise split the text into separate flex items.
+  function wbrIoc(escaped) { return '<span class="tf-v">' + String(escaped).replace(/([.\/\-?=_:])/g, '$1<wbr>') + '</span>'; }
+  window.wbrIoc = wbrIoc;
   window.copyClipboard = function(text) { copyToClipboard(text, null); };
   window.addZero = addZero;
   window.number_format = numberFormat;
