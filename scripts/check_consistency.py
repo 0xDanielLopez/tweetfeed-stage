@@ -388,7 +388,7 @@ def check_footer_headings(pages: list[str]) -> list[str]:
 
 
 SHELL_HREF_RE = re.compile(
-    r'<a class="(?:nav-link|dropdown-item|tf-foot-link|tf-mfoot-link|tf-social|tf-foot-wordmark)[^"]*"'
+    r'<a class="(?:nav-link|dropdown-item|tf-mp-link|tf-foot-link|tf-mfoot-link|tf-social|tf-foot-wordmark)[^"]*"'
     r'\s+href="([^"]+)"'
 )
 
