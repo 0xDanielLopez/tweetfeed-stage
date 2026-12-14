@@ -1972,6 +1972,10 @@ a:hover { color: var(--tf-fg-325d81); }
    on the same optical margins as the page above instead of running edge to
    edge under an inset page. */
 .tf-footer .container-fluid { width: 80%; margin: 0 auto; padding: 0; }
+/* Follows #content's laptop width (index.css, 14-12). */
+@media (min-width: 992px) {
+	.tf-footer .container-fluid { width: clamp(80%, 1200px, 90%); }
+}
 .tf-footer .tf-foot-cols { padding: 36px 0 28px; }
 .tf-footer .tf-foot-col { margin-bottom: 0; }
 .tf-footer .tf-foot-head,
@@ -2035,10 +2039,12 @@ a.tf-social:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offs
 	font-size: 13px;
 	color: var(--tf-fg-555);
 }
-/* Four 25% columns are ~230px at 992px and go ragged as the longer labels
-   wrap. Fall back to a 2x2 grid until 1200px. */
+/* 992-1199: the footer is now 893-1079px wide (90% of the window, 14-12), so
+   four columns fit on one row (brand 22%, link columns 26%) instead of the
+   2x2 grid that made it 827px tall. Measured: no link wraps at 992 or 1024. */
 @media (min-width: 992px) and (max-width: 1199.98px) {
-	.tf-footer .tf-foot-col { margin-bottom: 28px; }
+	.tf-footer .tf-foot-col { flex: 0 0 26%; max-width: 26%; margin-bottom: 0; }
+	.tf-footer .tf-foot-col:first-child { flex-basis: 22%; max-width: 22%; }
 }
 
 /* --- mobile footer ------------------------------------------------------- */
