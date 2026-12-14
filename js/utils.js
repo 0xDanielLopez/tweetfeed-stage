@@ -415,6 +415,21 @@
     document.addEventListener('DOMContentLoaded', function() { initCopyTooltips(); });
   }
 
+  // ─── Phone filter placeholder ──────────────────────────────────────────────
+  // On phones the live IOC tables hide the "Search:" label text (table.css,
+  // 14-12) and keep one full-width filter box; the placeholder says what it
+  // does. Desktop keeps its label and gets no placeholder.
+  if (typeof $ !== 'undefined') {
+    $(document).on('init.dt', function(e, settings) {
+      try {
+        if (!window.matchMedia || !window.matchMedia('(max-width: 575.98px)').matches) return;
+        if (!$(settings.nTable).hasClass('tf-live-table')) return;
+        // DataTables writes placeholder="" itself, so test the value, not the attribute.
+        $(settings.nTableWrapper).find('.dataTables_filter input').filter(function() { return !this.placeholder; }).attr('placeholder', 'Filter these IOCs');
+      } catch (err) { /* cosmetic only */ }
+    });
+  }
+
   // ─── Search tracking ───────────────────────────────────────────────────────
   // Delegated so it never competes with the page's own submit handler: this
   // listener only records, it never preventDefaults or stops propagation.
