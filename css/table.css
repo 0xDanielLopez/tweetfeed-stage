@@ -458,3 +458,11 @@ input {
 @media (min-width: 576px) {
   .tf-v wbr { display: none; }
 }
+/* Laptop (992-1199, 14-12): the Type and Tags cells broke mid-word
+   ('doma|in', '#phishin|g') because the value column's break-anywhere rule
+   reached them. Words stay whole; '#malware #phishing' may still wrap
+   between the two tags. Goes with the laptop width in index.css. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .tf-live-table tbody td:nth-child(3),
+  .tf-live-table tbody td:nth-child(5) { word-break: normal !important; overflow-wrap: normal !important; hyphens: none; }
+}
