@@ -62,6 +62,10 @@
 	<!-- Preconnect -->
 	<link rel="preload" href="fonts/alegreya-sans-sc-latin.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+	<!-- Icon fonts (3 subsets, 13 KB): preloaded so they are not a late, top-priority request chained behind the icon stylesheet. When they landed before the first paint, PageSpeed counted that chain as render-blocking (mobile FCP 1.2 s -> 1.8 s) -->
+	<link rel="preload" href="vendor/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="vendor/fontawesome/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="vendor/fontawesome/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 	<!-- Custom fonts for this template -->
 	<link rel="preload" href="vendor/fontawesome/css/all.min.css?v=1" as="style" onload="this.onload=null;this.rel='stylesheet'">
