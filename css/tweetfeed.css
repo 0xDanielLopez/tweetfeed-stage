@@ -2488,6 +2488,9 @@ a.tf-social:focus-visible { outline: 2px solid var(--tf-ol-3a6f96); outline-offs
    outranked those one-class rules, so in the dark theme every row had the same
    background and, on phones, nothing told the types apart (2026-12-19). */
 :root[data-site-theme="dark"] table.dataTable tbody tr:not(.url):not(.domain):not(.ip):not(.sha256):not(.md5) { background-color: transparent; }
+/* On a tinted row the grey X glyph fell to 2.7:1 (ip and domain hues); there it takes the
+   row text colour (5.3:1 or more). Hover keeps its own black box. */
+:root[data-site-theme="dark"] table.dataTable tbody tr:is(.url, .domain, .ip, .sha256, .md5) .tf-action.tf-action-tweet:not(:hover) { color: var(--tf-text-body); }
 :root[data-site-theme="dark"] table.dataTable.table-striped tbody tr.odd { background-color: rgba(255, 255, 255, .04); }
 :root[data-site-theme="dark"] table.dataTable.table-hover tbody tr:hover { background-color: rgba(255, 255, 255, .07); }
 :root[data-site-theme="dark"] table.dataTable thead .sorting:before,
