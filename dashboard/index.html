@@ -295,6 +295,9 @@
 		.tfd-seg button[aria-pressed="true"] { background:var(--tf-bg-3a6f96); color:var(--tf-fg-fff); }
 		.tfd-seg button:focus-visible { outline:2px solid var(--tf-ol-3a6f96); outline-offset:-2px; }
 		.tfd-seg-wrap { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; font-family:'Rubik',sans-serif; font-size:12.5px; color:var(--tf-fg-4b5563); }
+		/* Blocked / late embed notice keeps the skeleton's 220px: a shorter cell pulled more cells
+		   into the lazy-load window and started more embeds on an already slow X. */
+		.tf-embed-hold { min-height:220px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px; text-align:center; }
 		/* Actions group (10/50/100, Filters, Export): wrap instead of squeezing the segmented control on phones */
 		.dash-toolbar .tfd-actions { flex-wrap:wrap; }
 		.dash-toolbar .tfd-actions .btn { white-space:nowrap; }
@@ -689,7 +692,7 @@
 			if (!sk) return;
 			sk.remove();
 			var late = __tfBuildUnavailable(statusId, 'Tweet did not load.');
-			late.classList.add('tf-embed-late');
+			late.classList.add('tf-embed-late', 'tf-embed-hold');
 			targetEl.appendChild(late);
 		}, TF_EMBED_TIMEOUT_MS);
 		twttr.widgets.createTweet(statusId, targetEl, { conversation: 'none', theme: document.documentElement.getAttribute('data-site-theme') === 'dark' ? 'dark' : 'light' })
@@ -728,7 +731,9 @@
 	function __tfShowBlocked(statusId, targetEl) {
 		__tfClear(targetEl);
 		targetEl.setAttribute('data-tf-blocked', statusId);
-		targetEl.appendChild(__tfBuildUnavailable(statusId, 'Tweet embed blocked.'));
+		var box = __tfBuildUnavailable(statusId, 'Tweet embed blocked.');
+		box.classList.add('tf-embed-hold');
+		targetEl.appendChild(box);
 	}
 	// Called on the script's onerror and 8 s after it was added: if X's
 	// widgets are still missing, the queued cells (and every cell that
@@ -743,14 +748,11 @@
 			if (p.targetEl && document.body.contains(p.targetEl)) __tfShowBlocked(p.statusId, p.targetEl);
 		});
 	}
-	// widgets.js arrived after all: embed the cells that show the notice.
+	// widgets.js arrived after all: the grid rebuilds (skeletons + lazy embeds,
+	// like a theme change) instead of embedding every blocked cell at once.
 	function __tfUnblockEmbeds() {
 		window.__tfEmbedBlocked = false;
-		Array.prototype.forEach.call(document.querySelectorAll('[data-tf-blocked]'), function(el) {
-			var id = el.getAttribute('data-tf-blocked');
-			el.removeAttribute('data-tf-blocked');
-			renderTweet(id, el);
-		});
+		document.dispatchEvent(new Event('tf-embeds-unblocked'));
 	}
 	function __tfFlushPendingTweets() {
 		if (typeof twttr === 'undefined' || !twttr.widgets) return;
@@ -967,7 +969,8 @@
 					btn.setAttribute('aria-pressed', state.types.has(t) ? 'true' : 'false');
 					var num = document.createElement('span');
 					num.className = 'tfd-type-num';
-					num.textContent = nFormatter(counts[t] || 0, 0);
+					// The cards count the whole day now (was <= 100 rows): one decimal, so 1,500 reads 1.5k, not 2k.
+					num.textContent = nFormatter(counts[t] || 0, 1);
 					var label = document.createElement('span');
 					label.className = 'tfd-type-label';
 					label.textContent = TFD_TYPE_LABELS[t];
@@ -1026,8 +1029,10 @@
 			// IOCs from 21 tweets today'; 'matching' when a filter is on.
 			function tfdRenderSummary(matched, shown, total) {
 				var hasFilter = state.types.size > 0 || state.tags.size > 0;
-				var text = 'Showing ' + nFormatter(matched, 0) + ' IOC' + (matched === 1 ? '' : 's') + ' from ' +
-					(shown < total ? 'the latest ' + nFormatter(shown, 0) + ' of ' : '') + nFormatter(total, 0) +
+				// Exact numbers: the day can pass 1,000 IOCs and nFormatter(x, 0) made 1,500 '2k'.
+				var num = TweetFeed.numberFormat;
+				var text = 'Showing ' + num(matched) + ' IOC' + (matched === 1 ? '' : 's') + ' from ' +
+					(shown < total ? 'the latest ' + num(shown) + ' of ' : '') + num(total) +
 					(hasFilter ? ' matching' : '') + ' tweet' + (total === 1 ? '' : 's') + ' today';
 				document.getElementById('tfdSummaryText').textContent = text;
 
@@ -1109,6 +1114,9 @@
 
 			// Embedded tweets are iframes themed when they render: on a theme switch rebuild the grid, which
 			// re-embeds only the cells near the viewport (same lazy path as the resize rebuild above).
+			document.addEventListener('tf-embeds-unblocked', function() {
+				if (tfdLastLines && tfdLastLines.length) tfdBuildGrid(tfdLastLines);
+			});
 			document.addEventListener('site-themechange', function() {
 				if (tfdLastLines && tfdLastLines.length) tfdBuildGrid(tfdLastLines);
 			});
@@ -1196,9 +1204,11 @@
 					var valuesByTweet = {};       // tweet URL -> its matching IOC values, oldest first
 					var typeRows = [];            // rows that pass the tag filter (type cards)
 					var tagRows = [];             // rows that pass the type filter (tag chips)
+					var validRows = 0;            // complete rows in today.csv (0 = the day is empty)
 					for (var i = data.length - 1; i >= 0; i--) {
 						var row = data[i];
 						if (!row || row.length < 6) continue;
+						validRows++;
 						var type = row[2];
 						var value = row[3];
 						var tweet_url = row[5];
@@ -1274,7 +1284,8 @@
 					// as filters that match nothing. Outside the grid guard above: the
 					// grid can stay empty while the reason changes.
 					if (!lines.length) {
-						var byFilter = state.types.size > 0 || state.tags.size > 0;
+						// A saved filter on an empty day is still an empty day.
+						var byFilter = (state.types.size > 0 || state.tags.size > 0) && validRows > 0;
 						$('#emptyState .empty-message').text(byFilter ? 'No tweets today match your filters' : 'No IOCs yet today (UTC)');
 						$('#emptyState .empty-hint').text(byFilter ? 'Clear a filter.' : 'The day starts at 00:00 UTC.');
 						$('#resetFilters').toggle(byFilter);
