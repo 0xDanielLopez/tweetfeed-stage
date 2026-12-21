@@ -561,7 +561,7 @@ hr.divider {
    greys, so colour alone did not tell it apart (PSI link-in-text-block).
    Code-wrapped links already differ by font, so table links skip them. */
 .tf-note a, .hnt-note a, .hnt-group-note a, .tf-grey-list a, .tfl-hint a,
-.tf-doc-table td a:not(:has(code)), .alert a { font-weight: 600; }
+.tf-code-label a, .tf-doc-table td a:not(:has(code)), .alert a { font-weight: 600; }
 
 .code-block .hljs-comment,
 .code-block .hljs-quote { color: var(--tf-fg-5a5a5a); }
